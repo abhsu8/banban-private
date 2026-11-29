@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="伴伴">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFF6EC">
+<meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -23,14 +24,14 @@
        text-align:center;padding:24px;box-sizing:border-box;
        padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));
        font-family:-apple-system,"PingFang TC","Heiti TC",sans-serif}
-  img{width:120px;height:120px;border-radius:28px;box-shadow:0 6px 18px rgba(160,100,40,.18)}
-  h1{font-size:40px;margin:24px 0 8px;letter-spacing:4px}
-  .main{font-size:28px;margin:12px 0;font-weight:600}
-  .sub{font-size:20px;margin:8px 0;color:#7A6656;line-height:1.6}
+  img{display:block;width:clamp(120px,42vw,200px);height:auto;aspect-ratio:1/1;border-radius:22%;background:#fff;box-shadow:0 8px 24px rgba(160,100,40,.18)}
+  h1{font-size:clamp(32px,10vw,48px);margin:24px 0 8px;letter-spacing:4px}
+  .main{font-size:clamp(22px,7vw,32px);margin:12px 0;font-weight:600}
+  .sub{font-size:clamp(17px,5vw,22px);margin:8px 0;color:#7A6656;line-height:1.6}
 </style>
 </head>
 <body>
-  <img src="apple-touch-icon.png" alt="伴伴">
+  <img src="logo.png" alt="伴伴">
   <h1>伴伴</h1>
   <p class="main">我們的小天地</p>
   <p class="sub">之後就可以在這裡分享生活囉！</p>
