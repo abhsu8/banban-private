@@ -55,8 +55,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @keyframes bump{40%{transform:translateX(-50%) scale(1.12)}}
 
 /* 下面一排：下一則｜說話（藍色主按鈕，中間）｜喜歡 */
-.bar{position:absolute;left:0;right:0;bottom:calc(18px + var(--safe-b));z-index:20;display:flex;justify-content:center;align-items:flex-end;gap:34px;transition:opacity .25s}
-.act{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);width:64px}
+.bar{position:absolute;left:0;right:0;bottom:calc(18px + var(--safe-b));z-index:20;display:flex;justify-content:center;align-items:flex-end;gap:26px;transition:opacity .25s}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);min-width:64px;white-space:nowrap}
 .act .disc{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--glass-b);transition:transform .15s}
 .act:active .disc{transform:scale(.9)}
 .act svg{width:26px;height:26px}
@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* 教學：往上滑看下一則 */
-.coach{position:absolute;left:0;right:0;bottom:calc(150px + var(--safe-b));z-index:25;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .4s}
+.coach{position:absolute;left:0;right:0;top:38%;z-index:25;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .4s}
 .coach.show{opacity:1}
 .coach .pill{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#1c1c1e;font-size:18px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .coach .chev{width:34px;height:34px;color:#fff;animation:chev 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
@@ -207,9 +207,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 var VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
 var PEOPLE = { mei: { name: "小美", av: "avatar-mei.svg" }, ming: { name: "阿明", av: "avatar-ming.svg" } };
 var ITEMS = [
-  { id: 1, who: "mei",  type: "photo", src: "photo-portrait.svg",    text: "今天去爬山，風好大！", time: "今天 18:20", unread: true },
+  { id: 1, who: "mei",  type: "photo", src: "photo-portrait.svg",    text: "阿嬤你看，今天幫小安過生日！", time: "今天 18:20", unread: true },
   { id: 2, who: "ming", type: "video", src: VIDEO,                   text: "陽台的花開了", time: "今天 17:05", unread: true },
-  { id: 3, who: "mei",  type: "photo", src: "photo-landscape.svg",   text: "晚餐煮了阿嬤教的滷肉", time: "今天 12:40", unread: true },
+  { id: 3, who: "mei",  type: "photo", src: "photo-landscape.svg",   text: "今天的天空好漂亮", time: "今天 12:40", unread: true },
   { id: 4, who: "ming", type: "photo", src: "photo-square.svg",      text: "週末一起吃飯喔", time: "昨天 20:10", unread: false },
   { id: 5, who: "mei",  type: "photo", src: "photo-landscape-2.svg", text: "", time: "11/30 09:12", unread: false }
 ];
