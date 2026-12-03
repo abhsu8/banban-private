@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @keyframes big{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}75%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
 @keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
 
-/* 小提示（玻璃小卡），例如「好，愛心送給小美了」 */
+/* 小提示（玻璃小卡），例如「好，愛心送給靜怡了」 */
 .toast{position:absolute;left:50%;top:calc(64px + var(--safe-t));z-index:40;transform:translate(-50%,-10px);opacity:0;padding:12px 20px;border-radius:18px;background:rgba(255,255,255,.92);color:#1c1c1e;font-size:17px;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .coach.show{opacity:1}
 .coach .pill{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#1c1c1e;font-size:18px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .coach .chev{width:34px;height:34px;color:#fff;animation:chev 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-@keyframes chev{0%,100%{transform:translateY(8px);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+@keyframes chev{0%,100%{transform:translateY(-6px);opacity:.5}50%{transform:translateY(8px);opacity:1}}
 
 /* 影片：點一下播放（自動有聲播放被擋時才出現） */
 .play{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(255,255,255,.9);color:#1c1c1e;display:none;align-items:center;justify-content:center;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -126,7 +126,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .endcard .ok svg{width:46px;height:46px}
 .endcard h2{font-size:30px;margin:0 0 10px}
 .endcard p{font-size:19px;opacity:.85;line-height:1.6;margin:0}
-.endcard .again{margin-top:28px;padding:14px 26px;border-radius:999px;background:var(--blue);font-size:19px;font-weight:600}
+.endcard .again{display:flex;align-items:center;gap:10px;padding:18px 30px;border-radius:999px;background:var(--blue);font-size:21px;font-weight:600;box-shadow:0 10px 26px -6px rgba(10,102,216,.8),0 0 0 4px rgba(255,255,255,.18)}
 .endcard .peek{margin-top:16px;font-size:15px;opacity:.6;text-decoration:underline}
 
 /* 家人的 LINE（示意） */
@@ -163,15 +163,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <div class="toast" id="toast"></div>
 
     <div class="coach" id="coach">
-      <span class="pill">往上滑，看下一則</span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+      <span class="pill">往下滑，看下一則</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </div>
 
     <div class="bar" id="bar">
       <button class="act" id="nextBtn" aria-label="下一則">
-        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span>下一則
+        <span class="disc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5.2v13.6c0 .8.9 1.3 1.6.8l9.4-6.8c.6-.4.6-1.2 0-1.6L6.6 4.4C5.9 3.9 5 4.4 5 5.2z"/><rect x="17.2" y="4.5" width="2.6" height="15" rx="1.3"/></svg></span>下一則
       </button>
-      <button class="act main" id="micBtn" aria-label="說話給家人聽">
+      <button class="act main" id="micBtn" aria-label="錄音給家人">
         <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></span><span id="micLabel">說話</span>
       </button>
       <button class="act heart" id="heartBtn" aria-label="送愛心">
@@ -210,16 +210,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <script>
 // ===== 虛構的內容（unread＝新的） =====
 var VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-var PEOPLE = { mei: { name: "小美", av: "avatar-mei.svg" }, ming: { name: "阿明", av: "avatar-ming.svg" } };
+var PEOPLE = { jy: { name: "靜怡", av: "avatar-jy.jpg" } };
+var ELDER = "外婆";
 var ITEMS = [
-  { id: 1, who: "mei",  type: "photo", src: "photo-portrait.svg",    text: "阿嬤你看，今天幫小安過生日！", time: "今天 18:20", unread: true },
-  { id: 2, who: "ming", type: "video", src: VIDEO,                   text: "陽台的花開了", time: "今天 17:05", unread: true },
-  { id: 3, who: "mei",  type: "photo", src: "photo-landscape.svg",   text: "今天的天空好漂亮", time: "今天 12:40", unread: true },
-  { id: 4, who: "ming", type: "photo", src: "photo-square.svg",      text: "週末一起吃飯喔", time: "昨天 20:10", unread: false },
-  { id: 5, who: "mei",  type: "photo", src: "photo-landscape-2.svg", text: "", time: "11/30 09:12", unread: false }
+  { id: 1, who: "jy",  type: "photo", src: "photo-portrait.svg",    text: "外婆你看，今天幫小安過生日！", time: "今天 18:20", unread: true },
+  { id: 2, who: "jy", type: "video", src: VIDEO,                   text: "陽台的花開了", time: "今天 17:05", unread: true },
+  { id: 3, who: "jy",  type: "photo", src: "photo-landscape.svg",   text: "今天的天空好漂亮", time: "今天 12:40", unread: true },
+  { id: 4, who: "jy", type: "photo", src: "photo-square.svg",      text: "週末一起吃飯喔", time: "昨天 20:10", unread: false },
+  { id: 5, who: "jy",  type: "photo", src: "photo-landscape-2.svg", text: "", time: "11/30 09:12", unread: false }
 ];
-// 新的排前面（新→舊），看過的接在後面（新→舊）；最後一張是「都看完了」
-var list = ITEMS.filter(function (x) { return x.unread; }).concat(ITEMS.filter(function (x) { return !x.unread; }));
+// 全部照時間排（新→舊）：新的自然在最前面，看完接著是以前的；最後一張「從頭再看一次」，再滑就回到第一則（一直循環）
+var list = ITEMS.slice();
 list.forEach(function (x) { x.hasHeart = x.unread; });
 var END = list.length;
 
@@ -234,8 +235,7 @@ var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"
 
 function cardHtml(i) {
   if (i === END) {
-    return '<div class="endcard"><div class="ok">' + CHECK + '</div><h2>都看完了</h2><p>家人傳新的來，伴伴會放在最前面。<br>想再看一次，往下滑就可以。</p>' +
-      '<button class="again" data-again>從頭再看一次</button><button class="peek" data-line>看看家人的 LINE 會收到什麼（示意）</button></div>';
+    return '<div class="endcard"><button class="again" data-again>從頭再看一次</button></div>';
   }
   var x = list[i], p = PEOPLE[x.who];
   var media = x.type === "video"
@@ -244,7 +244,7 @@ function cardHtml(i) {
   var bg = x.type === "video" ? "" : '<div class="bg" style="background-image:url(' + x.src + ')"></div>';
   return bg + media + '<div class="topshade"></div><div class="shade"></div>' +
     '<div class="meta"><div class="who"><img src="' + p.av + '" alt="">' + p.name + ' <small>' + x.time + '</small>' +
-    (x.unread ? ' <span class="newtag">新</span>' : '') + '</div>' + (x.text ? '<div class="says">' + x.text + '</div>' : '') + '</div>';
+    '</div>' + (x.text ? '<div class="says">' + x.text + '</div>' : '') + '</div>';
 }
 
 function makeCard(i, cls) {
@@ -270,7 +270,7 @@ function syncUi() {
   var h = $("heartBtn");
   h.classList.remove("pop", "leave");
   h.classList.toggle("used", isEnd || !list[cur].hasHeart);
-  $("micLabel").textContent = isEnd ? "說話" : "說話給" + PEOPLE[list[cur].who].name;
+  $("micLabel").textContent = isEnd ? "錄音" : "錄音給" + PEOPLE[list[cur].who].name;
   $("nextBtn").style.visibility = cur >= END ? "hidden" : "visible";
 }
 
@@ -310,10 +310,14 @@ function playIfVideo() {
 }
 function stopVideo(card) { var v = card && card.querySelector("video"); if (v) v.pause(); }
 
-// ===== 換下一則：往上／往左＝下一則，往下／往右＝上一則（兩個方向都可以） =====
-function go(dir, axis) {
-  var to = cur + dir;
-  if (busy || to < 0 || to > END) { if (topCard) shake(axis || "y", dir); return; }
+// ===== 換頁（Founder 12/03）：往下／往右滑＝下一則，往上／往左滑＝上一則，「下一則」按鈕＝下一則；頭尾相接，一直循環 =====
+function nextIndex(i) { return i >= END ? 0 : i + 1; }
+function prevIndex(i) { return i <= 0 ? END : i - 1; }
+// step：+1 下一則、-1 上一則；卡片往手指的方向離開（下一則＝往下／往右，上一則＝往上／往左）
+function go(step, axis) {
+  var dir = step;
+  var to = step > 0 ? nextIndex(cur) : prevIndex(cur);
+  if (busy) return;
   busy = true;
   hideCoach();
   if (cur < END && list[cur].unread) markSeen(cur);
@@ -322,7 +326,7 @@ function go(dir, axis) {
   var nu = makeCard(to, "under");
   stage.insertBefore(nu, old);
   var ax = axis || "y";
-  var off = ax === "y" ? "translate3d(0," + (-dir * 105) + "%,0)" : "translate3d(" + (-dir * 105) + "%,0,0)";
+  var off = ax === "y" ? "translate3d(0," + (dir * 105) + "%,0)" : "translate3d(" + (dir * 105) + "%,0,0)";
   old.style.transition = "transform .38s cubic-bezier(.2,.8,.2,1)";
   nu.style.transition = "transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s";
   requestAnimationFrame(function () {
@@ -355,9 +359,8 @@ stage.addEventListener("touchmove", function (e) {
   if (!ax && Math.abs(dx) + Math.abs(dy) > 10) ax = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
   if (!ax) return;
   var d = ax === "x" ? dx : dy;
-  var dir = d < 0 ? 1 : -1, to = cur + dir;
-  if (to < 0 || to > END) d = d / 4; // 到頭了：拉不動（有彈性）
-  else if (!peekCard || +peekCard.dataset.i !== to) {
+  var to = d > 0 ? nextIndex(cur) : prevIndex(cur);
+  if (!peekCard || +peekCard.dataset.i !== to) {
     if (peekCard) peekCard.remove();
     peekCard = makeCard(to, "under"); stage.insertBefore(peekCard, topCard);
   }
@@ -370,25 +373,23 @@ stage.addEventListener("touchend", function (e) {
   var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
   var d = ax === "x" ? dx : dy, fast = Math.abs(d) > 30 && Date.now() - t0 < 250;
   if (peekCard) { peekCard.remove(); peekCard = null; }
-  if (ax && (Math.abs(d) > 80 || fast)) { swiped = true; go(d < 0 ? 1 : -1, ax); }
+  if (ax && (Math.abs(d) > 80 || fast)) { swiped = true; go(d > 0 ? 1 : -1, ax); }
   else { topCard.style.transition = "transform .25s"; topCard.style.transform = ""; }
 });
 // 桌面：方向鍵、滾輪
 document.addEventListener("keydown", function (e) {
   if (recOn) return;
-  if (e.key === "ArrowUp" || e.key === "ArrowLeft") go(-1, e.key === "ArrowLeft" ? "x" : "y");
-  if (e.key === "ArrowDown" || e.key === "ArrowRight") go(1, e.key === "ArrowRight" ? "x" : "y");
+  if (/^Arrow/.test(e.key)) go(e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1, e.key === "ArrowLeft" || e.key === "ArrowRight" ? "x" : "y");
 });
 var wheelLock = 0;
 stage.addEventListener("wheel", function (e) {
   if (recOn || Date.now() < wheelLock || Math.abs(e.deltaY) < 20) return;
-  wheelLock = Date.now() + 600; go(e.deltaY > 0 ? 1 : -1, "y");
+  wheelLock = Date.now() + 600; go(1, "y");
 }, { passive: true });
 
 stage.addEventListener("click", function (e) {
-  if (e.target.closest("[data-again]")) { cur = 0; render(); }
-  if (e.target.closest("[data-line]")) $("line").classList.add("open");
-});
+  if (e.target.closest("[data-again]")) go(1, "y");
+  });
 $("lineClose").onclick = function () { $("line").classList.remove("open"); };
 $("nextBtn").onclick = function () { swiped = true; go(1, "y"); };
 
@@ -403,14 +404,14 @@ function armIdle() {
 }
 function nudge() {
   if (busy || cur >= END) return;
-  var nu = makeCard(cur + 1, "under"); stage.insertBefore(nu, topCard);
+  var nu = makeCard(nextIndex(cur), "under"); stage.insertBefore(nu, topCard);
   topCard.style.transition = "transform .5s cubic-bezier(.3,.7,.3,1)";
-  topCard.style.transform = "translate3d(0,-90px,0)";
+  topCard.style.transform = "translate3d(0,90px,0)";
   setTimeout(function () { topCard.style.transform = ""; }, 650);
   setTimeout(function () { nu.remove(); topCard.style.transition = ""; }, 1200);
 }
 
-// ===== 愛心：放大＋中間一顆大愛心＋小愛心飄 → 小卡「愛心送給小美了」→ 按鈕消失 → 下一則 =====
+// ===== 愛心：放大＋中間一顆大愛心＋小愛心飄 → 小卡「愛心送給靜怡了」→ 按鈕消失 → 下一則 =====
 $("heartBtn").onclick = function () {
   if (busy || cur >= END || !list[cur].hasHeart) return;
   var x = list[cur], h = $("heartBtn");
@@ -437,7 +438,7 @@ $("micBtn").onclick = function () {
   recOn = true; hideCoach(); clearTimeout(idleTimer);
   var v = topCard.querySelector("video"); if (v) v.pause();
   var r = $("rec"); r.classList.remove("done"); r.classList.add("show");
-  $("recTo").textContent = "說給" + PEOPLE[list[cur].who].name + "聽";
+  $("recTo").textContent = "錄音給" + PEOPLE[list[cur].who].name;
   bar.classList.add("hide");
   recStart = Date.now();
   recT = setInterval(function () {
@@ -468,7 +469,7 @@ function toast(t) {
   clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, 1600);
 }
 
-// ===== 家人 LINE（示意）：引用原本那則，說阿嬤回的是哪一則 =====
+// ===== 家人 LINE（示意）：引用原本那則，說外婆回的是哪一則 =====
 function nowStr() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
 function quote(x) {
   var thumb = x.type === "video" ? '<span style="width:40px;height:40px;border-radius:4px;background:#333;color:#fff;display:flex;align-items:center;justify-content:center">▶</span>' : '<img src="' + x.src + '">';
@@ -479,18 +480,17 @@ function addLine(html) {
   while (d.firstChild) f.appendChild(d.firstChild); f.scrollTop = f.scrollHeight;
 }
 function lineHeart(x) {
-  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + '阿嬤 ❤️ 了這則</div><span class="ltime">' + nowStr() + '</span></div>');
+  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + ELDER + ' ❤️ 了這則</div><span class="ltime">' + nowStr() + '</span></div>');
 }
 function lineVoice(x, secs) {
-  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + '阿嬤回你了，點下面的語音聽聽看</div><span class="ltime">' + nowStr() + '</span></div>' +
+  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + ELDER + '回你了，點下面的語音聽聽看</div><span class="ltime">' + nowStr() + '</span></div>' +
     '<div class="lrow"><span class="av"></span><div class="lb voice"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>0:' + ("0" + secs).slice(-2) + '</div><span class="ltime">' + nowStr() + '</span></div>');
 }
 // LINE 那邊先放家人傳出去的內容（右邊綠色＝家人自己）
 ITEMS.slice().reverse().forEach(function (x) {
-  if (x.who !== "mei") return;
-  addLine('<div class="lrow me"><span class="ltime">' + x.time.replace(/^.* /, "") + '</span><div class="lb"><img src="' + x.src + '">' + (x.text ? '<div style="margin-top:6px">' + x.text + '</div>' : '') + '</div></div>');
+    addLine('<div class="lrow me"><span class="ltime">' + x.time.replace(/^.* /, "") + '</span><div class="lb"><img src="' + x.src + '">' + (x.text ? '<div style="margin-top:6px">' + x.text + '</div>' : '') + '</div></div>');
 });
-addLine('<span class="note">以下是阿嬤在伴伴 Private 上的回應</span>');
+addLine('<span class="note">以下是' + ELDER + '在伴伴 Private 上的回應</span>');
 
 render();
 updateBadge(false);
