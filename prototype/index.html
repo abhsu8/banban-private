@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>伴伴 Private 原型</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/* 伴伴 Private 原型（iPhone 6s／iOS 15，直放）。內容與家人都是虛構的。 */
+:root{
+  --blue:#0a66d8; --red:#ff3b5c; --ink:#fff; --glass:rgba(28,28,30,.42); --glass-b:rgba(255,255,255,.18);
+  --font:-apple-system,"PingFang TC","Heiti TC",sans-serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;font-family:var(--font);color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+
+/* 桌面上：左邊手機（iPhone 6s 375×667），右邊家人的 LINE（示意） */
+.desk{display:flex;gap:40px;justify-content:center;align-items:center;height:100%;padding:24px}
+.phone{position:relative;width:375px;height:667px;border-radius:36px;overflow:hidden;background:#000;box-shadow:0 0 0 10px #1c1c1e,0 30px 80px rgba(0,0,0,.6);flex:none}
+@media (max-width:820px){
+  .desk{display:block;padding:0}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .line{display:none}
+  .line.open{display:flex;position:fixed;inset:0;z-index:50;width:auto;height:auto;border-radius:0}
+}
+
+/* 一則內容＝一整屏 */
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.card{position:absolute;inset:0;background:#000;will-change:transform;overflow:hidden}
+.card .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55);-webkit-filter:blur(28px) brightness(.55)}
+.card img.media,.card video.media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.card .shade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
+.card .topshade{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none}
+.card.under{transform:scale(.93);opacity:.6}
+
+/* 誰傳的＋說了什麼（左下，在按鈕上面） */
+.meta{position:absolute;left:20px;right:20px;bottom:calc(132px + var(--safe-b));pointer-events:none}
+.who{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.who img{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.9)}
+.who small{font-weight:400;font-size:15px;opacity:.85}
+.says{margin-top:10px;font-size:21px;line-height:1.45;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.newtag{display:inline-block;margin-left:2px;padding:2px 8px;border-radius:10px;background:var(--red);font-size:13px;font-weight:600;vertical-align:2px}
+
+/* 上面中間：「3 則新訊息」 */
+.badge{position:absolute;top:calc(14px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:20;padding:8px 16px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--glass-b);font-size:16px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:opacity .5s,transform .5s}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(255,59,92,.3)}
+.badge.bump{animation:bump .5s}
+.badge.done i{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.3)}
+.badge.gone{opacity:0;transform:translateX(-50%) translateY(-12px);pointer-events:none}
+@keyframes bump{40%{transform:translateX(-50%) scale(1.12)}}
+
+/* 下面一排：下一則｜說話（藍色主按鈕，中間）｜喜歡 */
+.bar{position:absolute;left:0;right:0;bottom:calc(18px + var(--safe-b));z-index:20;display:flex;justify-content:center;align-items:flex-end;gap:34px;transition:opacity .25s}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);width:64px}
+.act .disc{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--glass-b);transition:transform .15s}
+.act:active .disc{transform:scale(.9)}
+.act svg{width:26px;height:26px}
+.act.main .disc{width:72px;height:72px;background:var(--blue);border:0;box-shadow:0 8px 22px -6px rgba(10,102,216,.8),0 0 0 4px rgba(255,255,255,.22)}
+.act.main svg{width:32px;height:32px}
+.act.heart .disc svg{color:var(--red)}
+.act.heart.used{visibility:hidden}
+.act.heart.pop .disc{animation:pop .45s ease-out forwards}
+.act.heart.pop .disc{background:var(--red)}
+.act.heart.pop .disc svg{color:#fff}
+.act.heart.leave{animation:leave .45s .55s ease-in forwards}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes leave{to{opacity:0;transform:scale(.3) translateY(8px)}}
+.bar.hide{opacity:0;pointer-events:none}
+
+/* 點愛心：中間一顆大愛心＋小愛心往上飄 */
+.burst{position:absolute;left:50%;top:44%;z-index:30;pointer-events:none}
+.burst .big{position:absolute;left:-70px;top:-70px;width:140px;height:140px;color:var(--red);filter:drop-shadow(0 6px 20px rgba(255,59,92,.6));animation:big 1.1s ease-out forwards}
+.burst .mini{position:absolute;width:26px;height:26px;color:var(--red);animation:fly 1.1s ease-out forwards}
+@keyframes big{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}75%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+
+/* 小提示（玻璃小卡），例如「好，愛心送給小美了」 */
+.toast{position:absolute;left:50%;top:calc(64px + var(--safe-t));z-index:40;transform:translate(-50%,-10px);opacity:0;padding:12px 20px;border-radius:18px;background:rgba(255,255,255,.92);color:#1c1c1e;font-size:17px;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 教學：往上滑看下一則 */
+.coach{position:absolute;left:0;right:0;bottom:calc(150px + var(--safe-b));z-index:25;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .4s}
+.coach.show{opacity:1}
+.coach .pill{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#1c1c1e;font-size:18px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.coach .chev{width:34px;height:34px;color:#fff;animation:chev 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes chev{0%,100%{transform:translateY(8px);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+
+/* 影片：點一下播放（自動有聲播放被擋時才出現） */
+.play{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(255,255,255,.9);color:#1c1c1e;display:none;align-items:center;justify-content:center;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.play svg{width:40px;height:40px;margin-left:6px}
+.play.show{display:flex}
+
+/* 錄音中（照平板 S08：照片上的玻璃膠囊、藍色圓形「送出」＋外圈時間、紅點計時、聲音條；左下小的「取消」） */
+.rec{position:absolute;inset:0;z-index:35;display:none}
+.rec.show{display:block}
+.rec .dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.rec .to{position:absolute;top:calc(70px + var(--safe-t));left:0;right:0;text-align:center;font-size:20px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.rec .dock{position:absolute;left:0;right:0;bottom:calc(84px + var(--safe-b));display:flex;justify-content:center}
+.pill{display:flex;align-items:center;gap:16px;padding:8px 26px 8px 8px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-b)}
+.send{position:relative;width:92px;height:92px;flex:none}
+.send svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.send .core{position:absolute;inset:8px;border-radius:50%;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:600;box-shadow:0 6px 18px -4px rgba(10,102,216,.7)}
+.send .core svg{width:26px;height:26px}
+.rtext{display:flex;flex-direction:column}
+.rtitle{font-size:20px;font-weight:600}
+.rrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.rdot{width:10px;height:10px;border-radius:50%;background:#ff5a4f;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rtime{font-size:17px;font-variant-numeric:tabular-nums}
+.rbars{display:flex;align-items:center;gap:3px;height:22px;width:84px}
+.rbars i{flex:1;border-radius:2px;background:#fff;transition:height .12s linear}
+.rec .cancel{position:absolute;left:20px;bottom:calc(24px + var(--safe-b));padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--glass-b);font-size:17px;font-weight:600}
+.sent{display:none;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:rgba(255,255,255,.94);color:#1c1c1e;font-size:19px;font-weight:600}
+.sent svg{width:28px;height:28px;color:#34c759}
+.rec.done .pill,.rec.done .cancel,.rec.done .to{display:none}
+.rec.done .sent{display:flex}
+
+/* 最後一張：都看完了 */
+.endcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(circle at 50% 35%,#3a2a1c,#120d09)}
+.endcard .ok{width:84px;height:84px;border-radius:50%;background:#34c759;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.endcard .ok svg{width:46px;height:46px}
+.endcard h2{font-size:30px;margin:0 0 10px}
+.endcard p{font-size:19px;opacity:.85;line-height:1.6;margin:0}
+.endcard .again{margin-top:28px;padding:14px 26px;border-radius:999px;background:var(--blue);font-size:19px;font-weight:600}
+.endcard .peek{margin-top:16px;font-size:15px;opacity:.6;text-decoration:underline}
+
+/* 家人的 LINE（示意） */
+.line{width:360px;height:667px;border-radius:28px;overflow:hidden;background:#8cabd9;display:flex;flex-direction:column;color:#111;flex:none;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.line header{background:#fff;padding:14px 16px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.line header button{font-size:14px;color:var(--blue);display:none}
+@media (max-width:820px){.line header button{display:block}}
+.line .feed{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.line .note{align-self:center;font-size:12px;background:rgba(0,0,0,.18);color:#fff;padding:4px 10px;border-radius:10px}
+.lrow{display:flex;gap:8px;align-items:flex-start}
+.lrow.me{justify-content:flex-end}
+.lrow .av{width:34px;height:34px;border-radius:50%;background:#fff url(../apple-touch-icon.png) center/cover;flex:none}
+.lb{max-width:240px;background:#fff;border-radius:16px;padding:9px 12px;font-size:15px;line-height:1.45}
+.lrow.me .lb{background:#06c755;color:#fff}
+.lb img{display:block;width:200px;border-radius:10px}
+.quote{display:flex;gap:8px;align-items:center;border-left:3px solid #06c755;background:#f2f3f5;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px;color:#555}
+.quote img{width:40px;height:40px;object-fit:cover;border-radius:4px}
+.voice{display:flex;align-items:center;gap:8px;font-weight:600}
+.voice svg{width:18px;height:18px}
+.ltime{font-size:11px;color:#eef;align-self:flex-end;margin:0 2px}
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="phone" id="phone">
+    <div class="stage" id="stage"></div>
+
+    <div class="badge" id="badge"><i></i><span id="badgeText"></span></div>
+    <div class="toast" id="toast"></div>
+
+    <div class="coach" id="coach">
+      <span class="pill">往上滑，看下一則</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    </div>
+
+    <div class="bar" id="bar">
+      <button class="act" id="nextBtn" aria-label="下一則">
+        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span>下一則
+      </button>
+      <button class="act main" id="micBtn" aria-label="說話給家人聽">
+        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></span><span id="micLabel">說話</span>
+      </button>
+      <button class="act heart" id="heartBtn" aria-label="送愛心">
+        <span class="disc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></span>喜歡
+      </button>
+    </div>
+
+    <div class="rec" id="rec">
+      <div class="dim"></div>
+      <div class="to" id="recTo"></div>
+      <div class="dock">
+        <div class="pill">
+          <button class="send" id="sendBtn" aria-label="送出">
+            <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+            <span class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>送出</span>
+          </button>
+          <span class="rtext">
+            <span class="rtitle">正在錄音</span>
+            <span class="rrow"><span class="rdot"></span><span class="rtime" id="rtime">0:00</span><span class="rbars" id="rbars"></span></span>
+          </span>
+        </div>
+        <div class="sent" id="sentMsg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span id="sentText"></span></div>
+      </div>
+      <button class="cancel" id="cancelBtn">取消</button>
+    </div>
+  </div>
+
+  <div class="line" id="line">
+    <header><span>伴伴（家人的 LINE，示意）</span><button id="lineClose">回到原型</button></header>
+    <div class="feed" id="lineFeed">
+      <span class="note">今天</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 虛構的內容（unread＝新的） =====
+var VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+var PEOPLE = { mei: { name: "小美", av: "avatar-mei.svg" }, ming: { name: "阿明", av: "avatar-ming.svg" } };
+var ITEMS = [
+  { id: 1, who: "mei",  type: "photo", src: "photo-portrait.svg",    text: "今天去爬山，風好大！", time: "今天 18:20", unread: true },
+  { id: 2, who: "ming", type: "video", src: VIDEO,                   text: "陽台的花開了", time: "今天 17:05", unread: true },
+  { id: 3, who: "mei",  type: "photo", src: "photo-landscape.svg",   text: "晚餐煮了阿嬤教的滷肉", time: "今天 12:40", unread: true },
+  { id: 4, who: "ming", type: "photo", src: "photo-square.svg",      text: "週末一起吃飯喔", time: "昨天 20:10", unread: false },
+  { id: 5, who: "mei",  type: "photo", src: "photo-landscape-2.svg", text: "", time: "11/30 09:12", unread: false }
+];
+// 新的排前面（新→舊），看過的接在後面（新→舊）；最後一張是「都看完了」
+var list = ITEMS.filter(function (x) { return x.unread; }).concat(ITEMS.filter(function (x) { return !x.unread; }));
+list.forEach(function (x) { x.hasHeart = x.unread; });
+var END = list.length;
+
+var $ = function (id) { return document.getElementById(id); };
+var stage = $("stage"), badge = $("badge"), bar = $("bar"), coach = $("coach");
+var cur = 0, busy = false, seenTimer = null, idleTimer = null, swiped = false;
+var unseen = list.filter(function (x) { return x.unread; }).length;
+
+var HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.4 2.5h1.8c.8-1.4 2.3-2.5 4.4-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>';
+var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function cardHtml(i) {
+  if (i === END) {
+    return '<div class="endcard"><div class="ok">' + CHECK + '</div><h2>都看完了</h2><p>家人傳新的來，伴伴會放在最前面。<br>想再看一次，往下滑就可以。</p>' +
+      '<button class="again" data-again>從頭再看一次</button><button class="peek" data-line>看看家人的 LINE 會收到什麼（示意）</button></div>';
+  }
+  var x = list[i], p = PEOPLE[x.who];
+  var media = x.type === "video"
+    ? '<video class="media" playsinline preload="auto" src="' + x.src + '"></video><button class="play" aria-label="播放">' + PLAY + '</button>'
+    : '<img class="media" src="' + x.src + '" alt="">';
+  var bg = x.type === "video" ? "" : '<div class="bg" style="background-image:url(' + x.src + ')"></div>';
+  return bg + media + '<div class="topshade"></div><div class="shade"></div>' +
+    '<div class="meta"><div class="who"><img src="' + p.av + '" alt="">' + p.name + ' <small>' + x.time + '</small>' +
+    (x.unread ? ' <span class="newtag">新</span>' : '') + '</div>' + (x.text ? '<div class="says">' + x.text + '</div>' : '') + '</div>';
+}
+
+function makeCard(i, cls) {
+  var el = document.createElement("div");
+  el.className = "card" + (cls ? " " + cls : "");
+  el.innerHTML = cardHtml(i);
+  el.dataset.i = i;
+  return el;
+}
+
+var topCard = null, under = null;
+function render() {
+  stage.innerHTML = "";
+  topCard = makeCard(cur);
+  stage.appendChild(topCard);
+  syncUi();
+  onShown();
+}
+
+function syncUi() {
+  var isEnd = cur === END;
+  bar.classList.toggle("hide", isEnd);
+  var h = $("heartBtn");
+  h.classList.remove("pop", "leave");
+  h.classList.toggle("used", isEnd || !list[cur].hasHeart);
+  $("micLabel").textContent = isEnd ? "說話" : "說話給" + PEOPLE[list[cur].who].name;
+  $("nextBtn").style.visibility = cur >= END ? "hidden" : "visible";
+}
+
+function updateBadge(bump) {
+  if (unseen > 0) {
+    $("badgeText").textContent = unseen + " 則新訊息";
+    badge.classList.remove("gone", "done");
+    if (bump) { badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump"); }
+  } else if (!badge.classList.contains("gone")) {
+    $("badgeText").textContent = "新訊息都看完了";
+    badge.classList.add("done");
+    setTimeout(function () { badge.classList.add("gone"); }, 1800);
+  }
+}
+
+// 這一則停在畫面上 1.5 秒＝看過了：「3 則新訊息」→「2 則」
+function onShown() {
+  clearTimeout(seenTimer);
+  var i = cur;
+  if (i < END && list[i].unread) seenTimer = setTimeout(function () { markSeen(i); }, 1500);
+  playIfVideo();
+  armIdle();
+}
+function markSeen(i) {
+  if (i < END && list[i].unread) { list[i].unread = false; unseen--; updateBadge(true); }
+}
+
+function playIfVideo() {
+  var v = topCard.querySelector("video");
+  if (!v) return;
+  var btn = topCard.querySelector(".play");
+  v.muted = false;
+  var p = v.play();
+  if (p && p.catch) p.catch(function () { btn.classList.add("show"); });
+  btn.onclick = function (e) { e.stopPropagation(); btn.classList.remove("show"); v.muted = false; v.play(); };
+  v.onended = function () { btn.classList.add("show"); };
+}
+function stopVideo(card) { var v = card && card.querySelector("video"); if (v) v.pause(); }
+
+// ===== 換下一則：往上／往左＝下一則，往下／往右＝上一則（兩個方向都可以） =====
+function go(dir, axis) {
+  var to = cur + dir;
+  if (busy || to < 0 || to > END) { if (topCard) shake(axis || "y", dir); return; }
+  busy = true;
+  hideCoach();
+  if (cur < END && list[cur].unread) markSeen(cur);
+  stopVideo(topCard);
+  var old = topCard;
+  var nu = makeCard(to, "under");
+  stage.insertBefore(nu, old);
+  var ax = axis || "y";
+  var off = ax === "y" ? "translate3d(0," + (-dir * 105) + "%,0)" : "translate3d(" + (-dir * 105) + "%,0,0)";
+  old.style.transition = "transform .38s cubic-bezier(.2,.8,.2,1)";
+  nu.style.transition = "transform .38s cubic-bezier(.2,.8,.2,1), opacity .38s";
+  requestAnimationFrame(function () {
+    old.style.transform = off;
+    nu.classList.remove("under");
+  });
+  cur = to;
+  topCard = nu;
+  syncUi();
+  // 在使用者的手勢裡就叫 play()：iPhone 才肯有聲播放
+  playIfVideo();
+  setTimeout(function () { old.remove(); nu.style.transition = ""; busy = false; onShown(); }, 400);
+}
+function shake(axis, dir) {
+  topCard.style.transition = "transform .15s";
+  topCard.style.transform = axis === "y" ? "translate3d(0," + (-dir * 24) + "px,0)" : "translate3d(" + (-dir * 24) + "px,0,0)";
+  setTimeout(function () { topCard.style.transform = ""; }, 160);
+}
+
+// 手指拖著走（看得到下一則從後面出來），放開超過門檻就換
+var sx = 0, sy = 0, ax = null, dragging = false, peekCard = null, t0 = 0;
+stage.addEventListener("touchstart", function (e) {
+  if (busy || recOn) return;
+  var t = e.touches[0]; sx = t.clientX; sy = t.clientY; ax = null; dragging = true; t0 = Date.now();
+  topCard.style.transition = "";
+}, { passive: true });
+stage.addEventListener("touchmove", function (e) {
+  if (!dragging) return;
+  var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  if (!ax && Math.abs(dx) + Math.abs(dy) > 10) ax = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  if (!ax) return;
+  var d = ax === "x" ? dx : dy;
+  var dir = d < 0 ? 1 : -1, to = cur + dir;
+  if (to < 0 || to > END) d = d / 4; // 到頭了：拉不動（有彈性）
+  else if (!peekCard || +peekCard.dataset.i !== to) {
+    if (peekCard) peekCard.remove();
+    peekCard = makeCard(to, "under"); stage.insertBefore(peekCard, topCard);
+  }
+  topCard.style.transform = ax === "x" ? "translate3d(" + d + "px,0,0)" : "translate3d(0," + d + "px,0)";
+  if (peekCard) { var k = Math.min(1, Math.abs(d) / 300); peekCard.style.transform = "scale(" + (.93 + .07 * k) + ")"; peekCard.style.opacity = .6 + .4 * k; }
+  hideCoach();
+}, { passive: true });
+stage.addEventListener("touchend", function (e) {
+  if (!dragging) return; dragging = false;
+  var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  var d = ax === "x" ? dx : dy, fast = Math.abs(d) > 30 && Date.now() - t0 < 250;
+  if (peekCard) { peekCard.remove(); peekCard = null; }
+  if (ax && (Math.abs(d) > 80 || fast)) { swiped = true; go(d < 0 ? 1 : -1, ax); }
+  else { topCard.style.transition = "transform .25s"; topCard.style.transform = ""; }
+});
+// 桌面：方向鍵、滾輪
+document.addEventListener("keydown", function (e) {
+  if (recOn) return;
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") go(-1, e.key === "ArrowLeft" ? "x" : "y");
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") go(1, e.key === "ArrowRight" ? "x" : "y");
+});
+var wheelLock = 0;
+stage.addEventListener("wheel", function (e) {
+  if (recOn || Date.now() < wheelLock || Math.abs(e.deltaY) < 20) return;
+  wheelLock = Date.now() + 600; go(e.deltaY > 0 ? 1 : -1, "y");
+}, { passive: true });
+
+stage.addEventListener("click", function (e) {
+  if (e.target.closest("[data-again]")) { cur = 0; render(); }
+  if (e.target.closest("[data-line]")) $("line").classList.add("open");
+});
+$("lineClose").onclick = function () { $("line").classList.remove("open"); };
+$("nextBtn").onclick = function () { swiped = true; go(1, "y"); };
+
+// ===== 教學與防呆 =====
+// ① 第一次打開：第一張自己往上「掀一下」露出下一張＋「往上滑，看下一則」
+// ② 停在同一張 8 秒沒動、後面還有：再提示一次
+function showCoach() { if (cur < END && !recOn) coach.classList.add("show"); }
+function hideCoach() { coach.classList.remove("show"); }
+function armIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(function () { if (cur < END && !busy && !recOn) { showCoach(); nudge(); } }, swiped ? 12000 : 8000);
+}
+function nudge() {
+  if (busy || cur >= END) return;
+  var nu = makeCard(cur + 1, "under"); stage.insertBefore(nu, topCard);
+  topCard.style.transition = "transform .5s cubic-bezier(.3,.7,.3,1)";
+  topCard.style.transform = "translate3d(0,-90px,0)";
+  setTimeout(function () { topCard.style.transform = ""; }, 650);
+  setTimeout(function () { nu.remove(); topCard.style.transition = ""; }, 1200);
+}
+
+// ===== 愛心：放大＋中間一顆大愛心＋小愛心飄 → 小卡「愛心送給小美了」→ 按鈕消失 → 下一則 =====
+$("heartBtn").onclick = function () {
+  if (busy || cur >= END || !list[cur].hasHeart) return;
+  var x = list[cur], h = $("heartBtn");
+  x.hasHeart = false; markSeen(cur); busy = true;
+  h.classList.add("pop", "leave");
+  var b = document.createElement("div"); b.className = "burst";
+  var html = '<span class="big">' + HEART + '</span>';
+  for (var k = 0; k < 7; k++) {
+    var ang = -Math.PI / 2 + (k - 3) * 0.42, dist = 120 + Math.random() * 60;
+    html += '<span class="mini" style="left:-13px;top:-13px;--dx:' + Math.round(Math.cos(ang) * dist) + 'px;--dy:' + Math.round(Math.sin(ang) * dist) + 'px;animation-delay:' + (0.15 + k * 0.03) + 's">' + HEART + '</span>';
+  }
+  b.innerHTML = html; $("phone").appendChild(b);
+  toast("❤ 愛心送給" + PEOPLE[x.who].name + "了");
+  lineHeart(x);
+  setTimeout(function () { b.remove(); }, 1300);
+  setTimeout(function () { busy = false; go(1, "y"); }, 1500);
+};
+
+// ===== 說話（錄音） =====
+var recOn = false, recT = null, recStart = 0;
+var bars = $("rbars"); for (var k = 0; k < 12; k++) bars.appendChild(document.createElement("i"));
+$("micBtn").onclick = function () {
+  if (busy || cur >= END) return;
+  recOn = true; hideCoach(); clearTimeout(idleTimer);
+  var v = topCard.querySelector("video"); if (v) v.pause();
+  var r = $("rec"); r.classList.remove("done"); r.classList.add("show");
+  $("recTo").textContent = "說給" + PEOPLE[list[cur].who].name + "聽";
+  bar.classList.add("hide");
+  recStart = Date.now();
+  recT = setInterval(function () {
+    var s = Math.floor((Date.now() - recStart) / 1000);
+    $("rtime").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    $("ring").setAttribute("stroke-dashoffset", 289 * (1 - Math.min(1, (Date.now() - recStart) / 60000)));
+    Array.prototype.forEach.call(bars.children, function (b) { b.style.height = (20 + Math.random() * 80) + "%"; });
+    if (Date.now() - recStart > 60000) $("sendBtn").click();
+  }, 150);
+};
+function endRec() { clearInterval(recT); recOn = false; }
+$("cancelBtn").onclick = function () {
+  endRec(); $("rec").classList.remove("show"); bar.classList.remove("hide"); armIdle();
+};
+$("sendBtn").onclick = function () {
+  if (!recOn) return;
+  var secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+  endRec();
+  var x = list[cur]; markSeen(cur);
+  $("sentText").textContent = "好，我幫你把話帶給" + PEOPLE[x.who].name;
+  $("rec").classList.add("done");
+  lineVoice(x, secs);
+  setTimeout(function () { $("rec").classList.remove("show", "done"); bar.classList.remove("hide"); go(1, "y"); }, 1800);
+};
+
+function toast(t) {
+  var el = $("toast"); el.textContent = t; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, 1600);
+}
+
+// ===== 家人 LINE（示意）：引用原本那則，說阿嬤回的是哪一則 =====
+function nowStr() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+function quote(x) {
+  var thumb = x.type === "video" ? '<span style="width:40px;height:40px;border-radius:4px;background:#333;color:#fff;display:flex;align-items:center;justify-content:center">▶</span>' : '<img src="' + x.src + '">';
+  return '<div class="quote">' + thumb + '<span>' + PEOPLE[x.who].name + '：' + (x.text || (x.type === "video" ? "影片" : "照片")) + '</span></div>';
+}
+function addLine(html) {
+  var f = $("lineFeed"); var d = document.createElement("div"); d.innerHTML = html;
+  while (d.firstChild) f.appendChild(d.firstChild); f.scrollTop = f.scrollHeight;
+}
+function lineHeart(x) {
+  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + '阿嬤 ❤️ 了這則</div><span class="ltime">' + nowStr() + '</span></div>');
+}
+function lineVoice(x, secs) {
+  addLine('<div class="lrow"><span class="av"></span><div class="lb">' + quote(x) + '阿嬤回你了，點下面的語音聽聽看</div><span class="ltime">' + nowStr() + '</span></div>' +
+    '<div class="lrow"><span class="av"></span><div class="lb voice"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>0:' + ("0" + secs).slice(-2) + '</div><span class="ltime">' + nowStr() + '</span></div>');
+}
+// LINE 那邊先放家人傳出去的內容（右邊綠色＝家人自己）
+ITEMS.slice().reverse().forEach(function (x) {
+  if (x.who !== "mei") return;
+  addLine('<div class="lrow me"><span class="ltime">' + x.time.replace(/^.* /, "") + '</span><div class="lb"><img src="' + x.src + '">' + (x.text ? '<div style="margin-top:6px">' + x.text + '</div>' : '') + '</div></div>');
+});
+addLine('<span class="note">以下是阿嬤在伴伴 Private 上的回應</span>');
+
+render();
+updateBadge(false);
+setTimeout(function () { if (!swiped) { showCoach(); nudge(); } }, 1400);
+</script>
+</body>
+</html>
